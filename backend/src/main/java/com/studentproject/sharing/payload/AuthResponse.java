@@ -7,13 +7,17 @@ public class AuthResponse {
     private String username;
     private String email;
     private String fullName;
+    private String skills;
+    private String interests;
 
-    public AuthResponse(String token, Long id, String username, String email, String fullName) {
+    public AuthResponse(String token, Long id, String username, String email, String fullName, String skills, String interests) {
         this.token = token;
         this.id = id;
         this.username = username;
         this.email = email;
         this.fullName = fullName;
+        this.skills = skills;
+        this.interests = interests;
     }
 
     public String getToken() { return token; }
@@ -28,4 +32,8 @@ public class AuthResponse {
     public void setEmail(String email) { this.email = email; }
     public String getFullName() { return fullName; }
     public void setFullName(String fullName) { this.fullName = fullName; }
+    public String getSkills() { return skills; }
+    public void setSkills(String skills) { this.skills = skills; }
+    public String getInterests() { return interests; }
+    public void setInterests(String interests) { this.interests = interests; }
 }

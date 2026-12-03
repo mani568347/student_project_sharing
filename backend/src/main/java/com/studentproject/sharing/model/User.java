@@ -21,6 +21,14 @@ public class User {
 
     private String fullName;
 
+    // Comma-separated skills (e.g., "Java,Spring Boot,MySQL")
+    @Column(columnDefinition = "TEXT")
+    private String skills;
+
+    // Comma-separated areas of interest
+    @Column(columnDefinition = "TEXT")
+    private String interests;
+
     @Column(nullable = false)
     private LocalDateTime createdAt = LocalDateTime.now();
 
@@ -38,4 +46,8 @@ public class User {
     public void setFullName(String fullName) { this.fullName = fullName; }
     public LocalDateTime getCreatedAt() { return createdAt; }
     public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
+    public String getSkills() { return skills; }
+    public void setSkills(String skills) { this.skills = skills; }
+    public String getInterests() { return interests; }
+    public void setInterests(String interests) { this.interests = interests; }
 }

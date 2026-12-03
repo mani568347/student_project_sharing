@@ -100,6 +100,9 @@
                                     <a href="#" onclick="showProfile(); closeUserMenu()" class="block px-3 py-1.5 text-gh-text hover:bg-gh-hover hover:text-white text-sm flex items-center gap-2" role="menuitem">
                                         <i class="fas fa-user text-gh-muted w-4 text-center"></i> Profile
                                     </a>
+                                    <a href="#" onclick="openSkillsModal(); closeUserMenu()" class="block px-3 py-1.5 text-gh-text hover:bg-gh-hover hover:text-white text-sm flex items-center gap-2" role="menuitem">
+                                        <i class="fas fa-sliders-h text-gh-muted w-4 text-center"></i> Set Skills &amp; Interests
+                                    </a>
                                     <a href="#" onclick="showSettings(); closeUserMenu()" class="block px-3 py-1.5 text-gh-text hover:bg-gh-hover hover:text-white text-sm flex items-center gap-2" role="menuitem">
                                         <i class="fas fa-cog text-gh-muted w-4 text-center"></i> Settings
                                     </a>
@@ -575,6 +578,9 @@
                         <button id="tab-myprojects" onclick="switchTab('myprojects')" class="tab-btn px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-gh-muted hover:text-gh-text transition-all">
                             <i class="fas fa-folder-open mr-1.5"></i>My Projects
                         </button>
+                        <button id="tab-recommended" onclick="switchTab('recommended')" class="tab-btn px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-gh-muted hover:text-gh-text transition-all">
+                            <i class="fas fa-magic mr-1.5"></i>Recommended
+                        </button>
                         <button id="tab-favorites" onclick="switchTab('favorites')" class="tab-btn px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-gh-muted hover:text-gh-text transition-all">
                             <i class="far fa-star mr-1.5"></i>Favorites
                         </button>
@@ -880,6 +886,44 @@
                 </button>
             </div>
             <div id="detail-content" class="flex-1 overflow-y-auto p-6"></div>
+        </div>
+    </div>
+
+    <!-- Skills & Interests Modal -->
+    <div id="skills-modal" class="modal fixed inset-0 bg-black/70 backdrop-blur-sm items-center justify-center p-4 z-50 hidden">
+        <div class="bg-gh-surface border border-gh-border rounded-lg w-full max-w-md shadow-2xl shadow-black/60 animate-slide-up flex flex-col max-h-[85vh] overflow-hidden">
+            <div class="sticky top-0 bg-gh-surface border-b border-gh-border px-6 py-4 flex justify-between items-center z-10">
+                <div>
+                    <h2 class="text-lg font-semibold text-white">Skills &amp; Interests</h2>
+                    <p class="text-sm text-gh-muted mt-0.5">We use this to recommend projects you'll like</p>
+                </div>
+                <button type="button" onclick="closeSkillsModal()" class="text-gh-muted hover:text-white p-1.5 rounded-md hover:bg-gh-hover transition-all" aria-label="Close">
+                    <i class="fas fa-times text-lg"></i>
+                </button>
+            </div>
+            <div class="flex-1 overflow-y-auto p-6 space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gh-text mb-1.5">Your Skills</label>
+                    <input type="text" id="skills-input"
+                        class="w-full px-3 py-2 bg-gh-bg border border-gh-border rounded-md text-gh-text placeholder-gh-muted focus:outline-none focus:border-gh-accent text-sm h-9"
+                        placeholder="e.g. Java, Spring Boot, React, Python">
+                    <p class="text-xs text-gh-muted mt-1">Comma-separated list of technologies you know</p>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gh-text mb-1.5">Areas of Interest</label>
+                    <input type="text" id="interests-input"
+                        class="w-full px-3 py-2 bg-gh-bg border border-gh-border rounded-md text-gh-text placeholder-gh-muted focus:outline-none focus:border-gh-accent text-sm h-9"
+                        placeholder="e.g. Web Development, Machine Learning, Mobile Apps">
+                    <p class="text-xs text-gh-muted mt-1">Categories or topics you want to explore</p>
+                </div>
+            </div>
+            <div class="border-t border-gh-border px-6 py-4 flex gap-3">
+                <button type="button" onclick="closeSkillsModal()" class="flex-1 px-4 py-2 border border-gh-border rounded-md text-gh-text hover:bg-gh-hover hover:text-white transition-all text-sm font-medium">Cancel</button>
+                <button type="button" onclick="saveSkillsAndInterests()" class="flex-1 bg-gh-green hover:bg-gh-greenLight text-white py-2 rounded-md font-semibold text-sm transition-all flex items-center justify-center gap-2 h-9">
+                    <span id="skills-save-text">Save</span>
+                    <span id="skills-save-loading" class="hidden flex items-center gap-2"><i class="fas fa-spinner fa-spin"></i> Saving…</span>
+                </button>
+            </div>
         </div>
     </div>
 

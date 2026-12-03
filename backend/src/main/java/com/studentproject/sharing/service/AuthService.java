@@ -60,7 +60,7 @@ public class AuthService {
             new UsernamePasswordAuthenticationToken(username, request.getPassword()));
         SecurityContextHolder.getContext().setAuthentication(authentication);
         String jwt = tokenProvider.generateToken(authentication);
-        return new AuthResponse(jwt, user.getId(), user.getUsername(), user.getEmail(), user.getFullName());
+        return new AuthResponse(jwt, user.getId(), user.getUsername(), user.getEmail(), user.getFullName(), user.getSkills(), user.getInterests());
     }
 
     public AuthResponse login(LoginRequest request) {
@@ -70,13 +70,25 @@ public class AuthService {
         String jwt = tokenProvider.generateToken(authentication);
         User user = userRepository.findByUsername(request.getUsername())
             .orElseThrow(() -> new RuntimeException("User not found"));
-        return new AuthResponse(jwt, user.getId(), user.getUsername(), user.getEmail(), user.getFullName());
+        return new AuthResponse(jwt, user.getId(), user.getUsername(), user.getEmail(), user.getFullName(), user.getSkills(), user.getInterests());
+    }
+
+    public void updateProfile(Authentication authentication, String skills, String interests) {
+        if (authentication == null || !authentication.isAuthenticated()) {
+            throw new RuntimeException("Unauthorized");
+        }
+        String username = authentication.getName();
+        User user = userRepository.findByUsername(username)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+        if (skills != null) user.setSkills(skills);
+        if (interests != null) user.setInterests(interests);
+        userRepository.save(user);
     }
 
     public AuthResponse getCurrentUser(Authentication authentication) {
         String username = authentication.getName();
         User user = userRepository.findByUsername(username)
             .orElseThrow(() -> new RuntimeException("User not found"));
-        return new AuthResponse(null, user.getId(), user.getUsername(), user.getEmail(), user.getFullName());
+        return new AuthResponse(null, user.getId(), user.getUsername(), user.getEmail(), user.getFullName(), user.getSkills(), user.getInterests());
     }
 }

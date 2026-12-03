@@ -9,7 +9,8 @@ let allCategories = [];
 let selectedFile = null;
 let currentView = 'grid';
 let viewingAuthor = null;
-let currentTab = 'community'; // community | myprojects | favorites
+let currentTab = 'community'; // community | myprojects | recommended | favorites
+let recommendations = [];
 const FAVORITES_KEY = 'sp_favorites';
 function getFavorites() { return JSON.parse(localStorage.getItem(FAVORITES_KEY) || '[]'); }
 function saveFavorites(arr) { localStorage.setItem(FAVORITES_KEY, JSON.stringify(arr)); }
@@ -230,23 +231,36 @@ function switchTab(tab) {
 
 function applyTabLabels(tab) {
     const titles = {
-        community: { t: 'Community Projects', s: 'Discover what others are building' },
-        myprojects: { t: 'My Projects', s: 'Projects you\'ve shared' },
-        favorites: { t: 'Favorites', s: 'Projects you\'ve bookmarked' }
+        community:   { t: 'Community Projects', s: 'Discover what others are building' },
+        myprojects:  { t: 'My Projects',        s: 'Projects you\'ve shared' },
+        recommended: { t: 'Recommended',         s: 'Projects matched to your skills & interests' },
+        favorites:   { t: 'Favorites',          s: 'Projects you\'ve bookmarked' }
     };
     const emptyInfo = {
-        community: { title: 'No projects found', msg: 'Try adjusting your search or be the first to upload!' },
-        myprojects: { title: 'You haven\'t uploaded anything yet', msg: 'Share your first project with the community.' },
-        favorites: { title: 'No favorites yet', msg: 'Star projects to save them here.' }
+        community:   { title: 'No projects found',      msg: 'Try adjusting your search or be the first to upload!' },
+        myprojects:  { title: 'You haven\'t uploaded anything yet', msg: 'Share your first project with the community.' },
+        recommended: { title: 'Set up your profile first', msg: 'Add your skills and interests to get personalized recommendations.', cta: true },
+        favorites:   { title: 'No favorites yet',       msg: 'Star projects to save them here.' }
     };
-    const info = titles[tab] || titles.community;
-    const empty = emptyInfo[tab] || emptyInfo.community;
-    document.getElementById('tab-title').textContent = info.t;
+    const info   = titles[tab]   || titles.community;
+    const empty  = emptyInfo[tab] || emptyInfo.community;
+    document.getElementById('tab-title').textContent   = info.t;
     document.getElementById('tab-subtitle').textContent = info.s;
     document.getElementById('empty-title').textContent = empty.title;
-    document.getElementById('empty-msg').textContent = empty.msg;
+    document.getElementById('empty-msg').textContent   = empty.msg;
     const emptyUpload = document.getElementById('empty-upload-btn');
-    if (emptyUpload) emptyUpload.classList.toggle('hidden', tab === 'favorites');
+    if (emptyUpload) {
+        emptyUpload.classList.toggle('hidden', tab !== 'myprojects');
+        if (tab === 'myprojects') {
+            emptyUpload.innerHTML = '<i class="fas fa-plus mr-1"></i> Upload a Project';
+        } else if (empty.cta && tab === 'recommended') {
+            emptyUpload.innerHTML = '<i class="fas fa-sliders-h mr-1"></i> Set Your Skills';
+            emptyUpload.onclick = () => openSkillsModal();
+        } else {
+            emptyUpload.innerHTML = '<i class="fas fa-plus mr-1"></i> Upload a Project';
+            emptyUpload.onclick = () => handleProtectedUpload();
+        }
+    }
 }
 
 // ============================================
@@ -501,7 +515,12 @@ function filterProjects() {
     renderProjects(filtered);
 }
 
-function renderCurrentTab() {
+async function renderCurrentTab() {
+    if (currentTab === 'recommended') {
+        await loadRecommendations();
+        renderRecommended(recommendations);
+        return;
+    }
     let projects;
     if (currentTab === 'community') {
         projects = getFilteredProjects();
@@ -876,6 +895,73 @@ async function initApp() {
         }
         window.scrollTo({ top: 0, behavior: 'smooth' });
     });
+}
+
+// ============================================
+// Skills & Recommendations
+// ============================================
+
+function openSkillsModal() {
+    if (!currentUser) return;
+    document.getElementById('skills-input').value      = currentUser.skills  || '';
+    document.getElementById('interests-input').value   = currentUser.interests || '';
+    openModal('skills-modal');
+}
+
+function closeSkillsModal() {
+    closeModal('skills-modal');
+}
+
+async function saveSkillsAndInterests() {
+    const skills     = document.getElementById('skills-input').value.trim();
+    const interests  = document.getElementById('interests-input').value.trim();
+    setLoading('skills-save-text', 'skills-save-loading', true);
+    try {
+        const res = await apiFetch('/api/auth/profile', {
+            method: 'PUT',
+            body: JSON.stringify({ skills, interests })
+        });
+        if (!res.ok) throw new Error('Failed to save');
+        // Refresh current user so UI reflects the update
+        await fetchCurrentUser();
+        closeModal('skills-modal');
+        showToast('Profile updated!', 'success');
+        // Reload recommendations for the current tab
+        if (currentTab === 'recommended') renderCurrentTab();
+    } catch (err) {
+        showToast(err.message || 'Save failed', 'error');
+    } finally {
+        setLoading('skills-save-text', 'skills-save-loading', false);
+    }
+}
+
+async function loadRecommendations() {
+    try {
+        const res = await apiFetch('/api/auth/recommendations');
+        if (!res.ok) throw new Error('Failed to fetch recommendations');
+        recommendations = await res.json();
+        // Update count badge
+        const countEl = document.getElementById('project-count');
+        if (countEl) countEl.textContent = `${recommendations.length} match${recommendations.length !== 1 ? 'es' : ''}`;
+    } catch (err) {
+        recommendations = [];
+    }
+}
+
+function renderRecommended(projs) {
+    const grid = document.getElementById('project-grid');
+    const empty = document.getElementById('empty-state');
+    const countEl = document.getElementById('project-count');
+    if (!projs || projs.length === 0) {
+        grid.innerHTML = '';
+        empty?.classList.remove('hidden');
+        if (countEl) countEl.textContent = '0 matches';
+        return;
+    }
+    empty?.classList.add('hidden');
+    if (countEl) countEl.textContent = `${projs.length} match${projs.length !== 1 ? 'es' : ''}`;
+    grid.className = currentView === 'list' ? 'view-list' : 'view-grid';
+    grid.innerHTML = projs.map(p => createRepoCard(p)).join('');
 }
 
 document.addEventListener('DOMContentLoaded', initApp);
